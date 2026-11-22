@@ -1,0 +1,270 @@
+{
+  "info": {
+    "name": "ReciclaHub API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://localhost:3000"
+    }
+  ],
+  "item": [
+    {
+      "name": "Listar solicitações",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/api/solicitacoes",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "api",
+            "solicitacoes"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Listar (filtro por doador)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/api/solicitacoes?doadorId=1&status=pendente",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "api",
+            "solicitacoes"
+          ],
+          "query": [
+            {
+              "key": "doadorId",
+              "value": "1"
+            },
+            {
+              "key": "status",
+              "value": "pendente"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Buscar solicitação 1",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/api/solicitacoes/1",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "api",
+            "solicitacoes",
+            "1"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Buscar inexistente (404)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/api/solicitacoes/999",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "api",
+            "solicitacoes",
+            "999"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Criar solicitação",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/api/solicitacoes",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "api",
+            "solicitacoes"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"doadorId\": 1,\n  \"materiais\": [\n    \"plastico\",\n    \"papel\"\n  ],\n  \"quantidade\": \"media\",\n  \"descricao\": \"Garrafas PET\",\n  \"entrega\": \"casa\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Criar inválida (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/api/solicitacoes",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "api",
+            "solicitacoes"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"doadorId\": 1,\n  \"materiais\": [],\n  \"quantidade\": \"\",\n  \"entrega\": \"\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Editar solicitação 1",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/api/solicitacoes/1",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "api",
+            "solicitacoes",
+            "1"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"doadorId\": 1,\n  \"materiais\": [\n    \"plastico\",\n    \"papel\"\n  ],\n  \"quantidade\": \"media\",\n  \"descricao\": \"Editado\",\n  \"entrega\": \"casa\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Aceitar (coletor)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/api/solicitacoes/1/status",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "api",
+            "solicitacoes",
+            "1",
+            "status"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"acao\": \"aceitar\",\n  \"papel\": \"coletor\",\n  \"usuarioId\": 2\n}"
+        }
+      }
+    },
+    {
+      "name": "Excluir solicitação 2",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/api/solicitacoes/2",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "api",
+            "solicitacoes",
+            "2"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Cadastrar usuário",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/api/usuarios",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "api",
+            "usuarios"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"Carlos\",\n  \"email\": \"carlos@email.com\",\n  \"senha\": \"123456\",\n  \"documento\": \"12345678901\",\n  \"perfis\": [\n    \"doador\"\n  ]\n}"
+        }
+      }
+    }
+  ]
+}
