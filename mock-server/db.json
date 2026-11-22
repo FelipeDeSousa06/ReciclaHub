@@ -1,0 +1,18 @@
+{
+  "usuarios": [
+    { "id": 1, "nome": "Maria Doadora", "email": "maria@reciclahub.com", "perfis": ["doador"] },
+    { "id": 2, "nome": "João Coletor", "email": "joao@reciclahub.com", "perfis": ["coletor"] },
+    { "id": 3, "nome": "Ana Souza", "email": "ana@reciclahub.com", "perfis": ["doador"] }
+  ],
+  "solicitacoes": [
+    { "id": 1, "doadorId": 1, "coletorId": null, "materiais": ["plastico", "papel"], "quantidade": "media", "descricao": "Garrafas PET e caixas de papelão", "entrega": "casa", "status": "pendente", "finalizadoPor": null, "bairro": "Setor Bueno", "distanciaKm": 1.2, "criadaEm": "2026-11-18T10:30:00" },
+    { "id": 2, "doadorId": 1, "coletorId": null, "materiais": ["vidro"], "quantidade": "pequena", "descricao": "", "entrega": "pev", "status": "pendente", "finalizadoPor": null, "bairro": "Setor Bueno", "distanciaKm": 1.2, "criadaEm": "2026-11-17T15:10:00" },
+    { "id": 3, "doadorId": 1, "coletorId": 2, "materiais": ["metal"], "quantidade": "grande", "descricao": "Latas e sucata", "entrega": "casa", "status": "em_andamento", "finalizadoPor": null, "bairro": "Setor Oeste", "distanciaKm": 3.1, "criadaEm": "2026-11-15T09:00:00" },
+    { "id": 4, "doadorId": 1, "coletorId": 2, "materiais": ["eletronico"], "quantidade": "pequena", "descricao": "Pilhas e um celular antigo", "entrega": "casa", "status": "aguardando_confirmacao", "finalizadoPor": "coletor", "bairro": "Setor Bueno", "distanciaKm": 1.2, "criadaEm": "2026-11-12T18:45:00" },
+    { "id": 5, "doadorId": 1, "coletorId": 2, "materiais": ["papel"], "quantidade": "media", "descricao": "", "entrega": "casa", "status": "concluida", "finalizadoPor": "doador", "bairro": "Setor Bueno", "distanciaKm": 1.2, "criadaEm": "2026-11-05T08:20:00" },
+    { "id": 6, "doadorId": 3, "coletorId": null, "materiais": ["plastico"], "quantidade": "pequena", "descricao": "", "entrega": "casa", "status": "pendente", "finalizadoPor": null, "bairro": "Jardim América", "distanciaKm": 2.8, "criadaEm": "2026-11-19T07:50:00" },
+    { "id": 7, "doadorId": 3, "coletorId": null, "materiais": ["papel", "metal"], "quantidade": "grande", "descricao": "Mudança recente, muita caixa", "entrega": "casa", "status": "pendente", "finalizadoPor": null, "bairro": "Setor Oeste", "distanciaKm": 3.4, "criadaEm": "2026-11-19T11:05:00" },
+    { "id": 8, "doadorId": 3, "coletorId": null, "materiais": ["eletronico"], "quantidade": "media", "descricao": "", "entrega": "pev", "status": "pendente", "finalizadoPor": null, "bairro": "Jardim América", "distanciaKm": 2.8, "criadaEm": "2026-11-18T13:00:00" },
+    { "id": 9, "doadorId": 3, "coletorId": 2, "materiais": ["vidro"], "quantidade": "media", "descricao": "Potes e garrafas", "entrega": "casa", "status": "aguardando_confirmacao", "finalizadoPor": "doador", "bairro": "Jardim América", "distanciaKm": 2.8, "criadaEm": "2026-11-14T16:30:00" }
+  ]
+}

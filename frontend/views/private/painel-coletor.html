@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ReciclaHub — Painel do Coletor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../styles/base.css">
+<link rel="stylesheet" href="../../styles/layout.css">
+<link rel="stylesheet" href="../../styles/componentes.css">
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a href="../../index.html" class="logo">
+      <span class="logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="23 4 23 10 17 10"></polyline>
+          <polyline points="1 20 1 14 7 14"></polyline>
+          <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+        </svg>
+      </span>
+      <span><span class="recicla">Recicla</span>Hub</span>
+    </a>
+    <nav>
+      <a href="../../index.html">Início</a>
+      <a href="./painel-doador.html">Doador</a>
+      <a href="#">Coletor</a>
+    </nav>
+    <div class="acoes">
+      <button class="btn-perfil" aria-label="Perfil">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="8" r="4"/>
+          <path d="M4 20c0-4.5 3.5-7 8-7s8 2.5 8 7"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<section class="bg-branco cadastro-section">
+  <div class="wrap">
+    <h1>Painel do Coletor</h1>
+    <p class="texto-ajuda largura-form">Veja as solicitações abertas na sua região, acompanhe suas coletas em rota e as retiradas agendadas no seu ponto de entrega.</p>
+
+    <h2 class="titulo-secao">Solicitações disponíveis próximas de você</h2>
+    <div class="mapa-placeholder">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+        <circle cx="12" cy="9" r="5"/>
+        <path d="M8 13 L12 21 L16 13 Z"/>
+      </svg>
+      <p>Mapa interativo em breve</p>
+      <p class="aviso">Aqui vão aparecer as solicitações de retirada abertas na sua região.</p>
+    </div>
+
+    <div class="grupo-campo largura-form">
+      <h2>Solicitações abertas</h2>
+      <div class="lista-solicitacoes" id="lista-abertas" aria-live="polite"></div>
+    </div>
+
+    <h2 class="titulo-secao espaco-superior">Minhas coletas em rota</h2>
+    <p class="texto-ajuda largura-form">Você pode ter no máximo 2 coletas em rota ao mesmo tempo. Finalize ou cancele uma para poder aceitar novas solicitações.</p>
+    <div class="grupo-campo largura-form">
+      <div class="lista-solicitacoes" id="lista-em-rota" aria-live="polite"></div>
+    </div>
+
+    <h2 class="titulo-secao espaco-superior">Solicitações para o seu ponto de entrega</h2>
+    <p class="texto-ajuda largura-form">Pessoas que escolheram levar o material até o seu PEV em vez de agendar retirada. Confirme quando o material chegar até você.</p>
+    <div class="grupo-campo largura-form">
+      <div class="lista-solicitacoes" id="lista-pev" aria-live="polite"></div>
+    </div>
+
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 ReciclaHub. Reciclagem mais simples para todo mundo.</p>
+</footer>
+
+<script type="module" src="../../scripts/pages/comum.js"></script>
+<script type="module" src="../../scripts/pages/painel-coletor.js"></script>
+</body>
+</html>
