@@ -1,9 +1,10 @@
 package br.com.reciclahub.controller;
 
 import br.com.reciclahub.dto.CriarUsuarioRequest;
-import br.com.reciclahub.model.Usuario;
+import br.com.reciclahub.dto.UsuarioResponse;
 import br.com.reciclahub.service.UsuarioService;
 import jakarta.validation.Valid;
+import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -17,9 +18,19 @@ public class UsuarioController {
         this.service = service;
     }
 
+    @GetMapping
+    public List<UsuarioResponse> listar() {
+        return service.listar();
+    }
+
+    @GetMapping("/{id}")
+    public UsuarioResponse buscar(@PathVariable Long id) {
+        return service.buscar(id);
+    }
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Usuario criar(@Valid @RequestBody CriarUsuarioRequest dados) {
+    public UsuarioResponse criar(@Valid @RequestBody CriarUsuarioRequest dados) {
         return service.criar(dados);
     }
 }

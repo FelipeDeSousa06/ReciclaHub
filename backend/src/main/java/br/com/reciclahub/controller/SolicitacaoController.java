@@ -3,7 +3,7 @@ package br.com.reciclahub.controller;
 import br.com.reciclahub.dto.CriarSolicitacaoRequest;
 import br.com.reciclahub.dto.EditarSolicitacaoRequest;
 import br.com.reciclahub.dto.StatusRequest;
-import br.com.reciclahub.model.Solicitacao;
+import br.com.reciclahub.dto.SolicitacaoResponse;
 import br.com.reciclahub.service.SolicitacaoService;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -21,7 +21,7 @@ public class SolicitacaoController {
     }
 
     @GetMapping
-    public List<Solicitacao> listar(@RequestParam(required = false) Long doadorId,
+    public List<SolicitacaoResponse> listar(@RequestParam(required = false) Long doadorId,
                                     @RequestParam(required = false) Long coletorId,
                                     @RequestParam(required = false) String status,
                                     @RequestParam(required = false) String entrega) {
@@ -29,23 +29,23 @@ public class SolicitacaoController {
     }
 
     @GetMapping("/{id}")
-    public Solicitacao buscar(@PathVariable Long id) {
+    public SolicitacaoResponse buscar(@PathVariable Long id) {
         return service.buscar(id);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Solicitacao criar(@Valid @RequestBody CriarSolicitacaoRequest dados) {
+    public SolicitacaoResponse criar(@Valid @RequestBody CriarSolicitacaoRequest dados) {
         return service.criar(dados);
     }
 
     @PutMapping("/{id}")
-    public Solicitacao editar(@PathVariable Long id, @Valid @RequestBody EditarSolicitacaoRequest dados) {
+    public SolicitacaoResponse editar(@PathVariable Long id, @Valid @RequestBody EditarSolicitacaoRequest dados) {
         return service.editar(id, dados);
     }
 
     @PutMapping("/{id}/status")
-    public Solicitacao atualizarStatus(@PathVariable Long id, @Valid @RequestBody StatusRequest dados) {
+    public SolicitacaoResponse atualizarStatus(@PathVariable Long id, @Valid @RequestBody StatusRequest dados) {
         return service.atualizarStatus(id, dados);
     }
 

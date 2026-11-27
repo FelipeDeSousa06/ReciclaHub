@@ -265,6 +265,41 @@
           "raw": "{\n  \"nome\": \"Carlos\",\n  \"email\": \"carlos@email.com\",\n  \"senha\": \"123456\",\n  \"documento\": \"12345678901\",\n  \"perfis\": [\n    \"doador\"\n  ]\n}"
         }
       }
+    },
+    {
+      "name": "Listar usuários",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base}}/api/usuarios",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "api",
+            "usuarios"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Buscar usuário 1",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base}}/api/usuarios/1",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "api",
+            "usuarios",
+            "1"
+          ]
+        }
+      }
     }
   ]
 }

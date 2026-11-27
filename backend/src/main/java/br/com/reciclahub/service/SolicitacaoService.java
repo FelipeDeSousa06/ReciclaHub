@@ -2,150 +2,157 @@ package br.com.reciclahub.service;
 
 import br.com.reciclahub.dto.CriarSolicitacaoRequest;
 import br.com.reciclahub.dto.EditarSolicitacaoRequest;
+import br.com.reciclahub.dto.SolicitacaoResponse;
 import br.com.reciclahub.dto.StatusRequest;
 import br.com.reciclahub.exception.ErroHttp;
 import br.com.reciclahub.model.Solicitacao;
-import br.com.reciclahub.repository.ArmazemEmMemoria;
+import br.com.reciclahub.repository.SolicitacaoRepository;
+import br.com.reciclahub.repository.UsuarioRepository;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-/** Regras de negócio das solicitações (as mesmas do mock-server/server.js). */
+/** Regras de negócio das solicitações. Fala com o banco só pelos repositórios. */
 @Service
 public class SolicitacaoService {
 
     private static final int LIMITE_EM_ROTA = 2;
 
-    private final ArmazemEmMemoria armazem;
+    private final SolicitacaoRepository solicitacoes;
+    private final UsuarioRepository usuarios;
 
-    public SolicitacaoService(ArmazemEmMemoria armazem) {
-        this.armazem = armazem;
+    public SolicitacaoService(SolicitacaoRepository solicitacoes, UsuarioRepository usuarios) {
+        this.solicitacoes = solicitacoes;
+        this.usuarios = usuarios;
     }
 
     private static void exigir(boolean condicao, HttpStatus status, String mensagem) {
         if (!condicao) throw new ErroHttp(status, mensagem);
     }
 
-    public synchronized List<Solicitacao> listar(Long doadorId, Long coletorId, String status, String entrega) {
-        List<String> statusPermitidos = status == null ? null : List.of(status.split(","));
-        return armazem.todasSolicitacoes().stream()
-                .filter(s -> doadorId == null || doadorId.equals(s.getDoadorId()))
-                .filter(s -> coletorId == null || coletorId.equals(s.getColetorId()))
-                .filter(s -> entrega == null || entrega.equals(s.getEntrega()))
-                .filter(s -> statusPermitidos == null || statusPermitidos.contains(s.getStatus()))
-                .sorted(Comparator.comparing(Solicitacao::getCriadaEm).reversed())
-                .toList();
-    }
-
-    public synchronized Solicitacao buscar(Long id) {
-        return armazem.todasSolicitacoes().stream()
-                .filter(s -> s.getId().equals(id))
-                .findFirst()
+    private Solicitacao obter(Long id) {
+        return solicitacoes.buscarPorId(id)
                 .orElseThrow(() -> new ErroHttp(HttpStatus.NOT_FOUND, "Solicitação não encontrada."));
     }
 
-    public synchronized Solicitacao criar(CriarSolicitacaoRequest dados) {
-        boolean doadorExiste = armazem.todosUsuarios().stream().anyMatch(u -> u.getId().equals(dados.doadorId()));
-        if (!doadorExiste) {
+    @Transactional(readOnly = true)
+    public List<SolicitacaoResponse> listar(Long doadorId, Long coletorId, String status, String entrega) {
+        List<String> statusPermitidos = status == null ? null : List.of(status.split(","));
+        return solicitacoes.listar(doadorId, coletorId, statusPermitidos, entrega)
+                .stream().map(SolicitacaoResponse::de).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public SolicitacaoResponse buscar(Long id) {
+        return SolicitacaoResponse.de(obter(id));
+    }
+
+    @Transactional
+    public SolicitacaoResponse criar(CriarSolicitacaoRequest dados) {
+        if (usuarios.buscarPorId(dados.doadorId()).isEmpty()) {
             throw new ErroHttp(HttpStatus.BAD_REQUEST, "Não foi possível criar a solicitação. Revise os campos.",
                     Map.of("doadorId", "Usuário não encontrado."));
         }
 
-        Solicitacao nova = new Solicitacao();
-        nova.setId(armazem.proximoIdSolicitacao());
-        nova.setDoadorId(dados.doadorId());
-        nova.setMateriais(dados.materiais());
-        nova.setQuantidade(dados.quantidade());
-        nova.setDescricao(dados.descricao() == null ? "" : dados.descricao());
-        nova.setEntrega(dados.entrega());
-        nova.setStatus("pendente");
-        // Endereço e distância são simulados até existir geolocalização (PostGIS).
-        nova.setBairro("Setor Bueno");
-        nova.setDistanciaKm(Math.round(ThreadLocalRandom.current().nextDouble(0.5, 5.0) * 10) / 10.0);
-        nova.setCriadaEm(LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS).toString());
-        armazem.todasSolicitacoes().add(nova);
-        return nova;
+        Solicitacao nova = new Solicitacao(
+                null, dados.doadorId(), null, dados.materiais(), dados.quantidade(),
+                dados.descricao() == null ? "" : dados.descricao(), dados.entrega(), "pendente", null,
+                // Endereço e distância ainda são simulados (a geolocalização com PostGIS vem depois).
+                "Setor Bueno", Math.round(ThreadLocalRandom.current().nextDouble(0.5, 5.0) * 10) / 10.0,
+                LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS));
+        return SolicitacaoResponse.de(obter(solicitacoes.inserir(nova)));
     }
 
-    public synchronized Solicitacao editar(Long id, EditarSolicitacaoRequest dados) {
-        Solicitacao s = buscar(id);
-        exigir("pendente".equals(s.getStatus()), HttpStatus.CONFLICT, "Só é possível editar uma solicitação pendente.");
-        s.setMateriais(dados.materiais());
-        s.setQuantidade(dados.quantidade());
-        s.setDescricao(dados.descricao() == null ? "" : dados.descricao());
-        s.setEntrega(dados.entrega());
-        return s;
+    @Transactional
+    public SolicitacaoResponse editar(Long id, EditarSolicitacaoRequest dados) {
+        Solicitacao s = obter(id);
+        exigir("pendente".equals(s.status()), HttpStatus.CONFLICT, "Só é possível editar uma solicitação pendente.");
+        solicitacoes.atualizarDados(id, dados.materiais(), dados.quantidade(),
+                dados.descricao() == null ? "" : dados.descricao(), dados.entrega());
+        return SolicitacaoResponse.de(obter(id));
     }
 
-    public synchronized void excluir(Long id) {
-        Solicitacao s = buscar(id);
-        exigir("pendente".equals(s.getStatus()), HttpStatus.CONFLICT, "Só é possível excluir uma solicitação pendente.");
-        armazem.todasSolicitacoes().remove(s);
+    @Transactional
+    public void excluir(Long id) {
+        Solicitacao s = obter(id);
+        exigir("pendente".equals(s.status()), HttpStatus.CONFLICT, "Só é possível excluir uma solicitação pendente.");
+        solicitacoes.excluir(id);
     }
 
-    public synchronized Solicitacao atualizarStatus(Long id, StatusRequest dados) {
-        Solicitacao s = buscar(id);
+    @Transactional
+    public SolicitacaoResponse atualizarStatus(Long id, StatusRequest dados) {
+        Solicitacao s = obter(id);
         String papel = dados.papel();
         Long usuarioId = dados.usuarioId();
         boolean ehColetor = papel.equals("coletor");
-        boolean participa = ehColetor ? usuarioId.equals(s.getColetorId()) : usuarioId.equals(s.getDoadorId());
+        boolean participa = usuarioId.equals(ehColetor ? s.coletorId() : s.doadorId());
+
+        String status = s.status();
+        Long coletorId = s.coletorId();
+        String finalizadoPor = s.finalizadoPor();
 
         switch (dados.acao()) {
             case "aceitar" -> {
                 exigir(ehColetor, HttpStatus.FORBIDDEN, "Só coletores podem aceitar solicitações.");
-                exigir(s.getStatus().equals("pendente") && s.getEntrega().equals("casa"),
+                exigir(s.status().equals("pendente") && s.entrega().equals("casa"),
                         HttpStatus.CONFLICT, "Esta solicitação não está mais disponível.");
-                long emRota = armazem.todasSolicitacoes().stream()
-                        .filter(x -> usuarioId.equals(x.getColetorId()) && x.getStatus().equals("em_andamento"))
-                        .count();
+                exigirUsuarioExistente(usuarioId);
+                long emRota = solicitacoes.contarPorColetorEStatus(usuarioId, "em_andamento");
                 exigir(emRota < LIMITE_EM_ROTA, HttpStatus.CONFLICT,
                         "Você já tem " + LIMITE_EM_ROTA + " coletas em rota. Finalize ou cancele uma antes de aceitar outra.");
-                s.setStatus("em_andamento");
-                s.setColetorId(usuarioId);
+                status = "em_andamento";
+                coletorId = usuarioId;
             }
             case "receber" -> {
                 exigir(ehColetor, HttpStatus.FORBIDDEN, "Só coletores podem confirmar o recebimento.");
-                exigir(s.getStatus().equals("pendente") && s.getEntrega().equals("pev"),
+                exigir(s.status().equals("pendente") && s.entrega().equals("pev"),
                         HttpStatus.CONFLICT, "Esta entrega não está aguardando recebimento.");
-                s.setStatus("concluida");
-                s.setColetorId(usuarioId);
-                s.setFinalizadoPor("coletor");
+                exigirUsuarioExistente(usuarioId);
+                status = "concluida";
+                coletorId = usuarioId;
+                finalizadoPor = "coletor";
             }
             case "finalizar" -> {
                 exigir(participa, HttpStatus.FORBIDDEN, "Você não participa desta solicitação.");
-                exigir(s.getStatus().equals("em_andamento"), HttpStatus.CONFLICT,
+                exigir(s.status().equals("em_andamento"), HttpStatus.CONFLICT,
                         "Só é possível finalizar uma coleta em andamento.");
-                s.setStatus("aguardando_confirmacao");
-                s.setFinalizadoPor(papel);
+                status = "aguardando_confirmacao";
+                finalizadoPor = papel;
             }
             case "confirmar" -> {
                 exigir(participa, HttpStatus.FORBIDDEN, "Você não participa desta solicitação.");
-                exigir(s.getStatus().equals("aguardando_confirmacao"), HttpStatus.CONFLICT,
+                exigir(s.status().equals("aguardando_confirmacao"), HttpStatus.CONFLICT,
                         "Esta solicitação não está aguardando confirmação.");
-                exigir(!papel.equals(s.getFinalizadoPor()), HttpStatus.CONFLICT,
+                exigir(!papel.equals(s.finalizadoPor()), HttpStatus.CONFLICT,
                         "Você já finalizou. Aguarde a confirmação da outra parte.");
-                s.setStatus("concluida");
+                status = "concluida";
             }
             case "cancelar" -> {
                 exigir(participa, HttpStatus.FORBIDDEN, "Você não participa desta solicitação.");
                 if (papel.equals("doador")) {
-                    exigir(s.getStatus().equals("pendente") || s.getStatus().equals("em_andamento"),
+                    exigir(s.status().equals("pendente") || s.status().equals("em_andamento"),
                             HttpStatus.CONFLICT, "Esta solicitação não pode mais ser cancelada.");
-                    s.setStatus("cancelada");
+                    status = "cancelada";
                 } else {
-                    exigir(s.getStatus().equals("em_andamento"), HttpStatus.CONFLICT,
+                    exigir(s.status().equals("em_andamento"), HttpStatus.CONFLICT,
                             "Só é possível cancelar uma coleta em andamento.");
-                    s.setStatus("pendente");
-                    s.setColetorId(null);
+                    status = "pendente";
+                    coletorId = null;
                 }
             }
             default -> throw new ErroHttp(HttpStatus.BAD_REQUEST, "Ação desconhecida.");
         }
-        return s;
+
+        solicitacoes.atualizarStatus(id, status, coletorId, finalizadoPor);
+        return SolicitacaoResponse.de(obter(id));
+    }
+
+    private void exigirUsuarioExistente(Long usuarioId) {
+        exigir(usuarios.buscarPorId(usuarioId).isPresent(), HttpStatus.BAD_REQUEST, "Usuário não encontrado.");
     }
 }
